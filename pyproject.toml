@@ -1,0 +1,12 @@
+[project]
+name = "eurusd-quant"
+version = "0.1.0"
+description = "Research-grade EUR/USD candlestick price-movement prediction system"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas",
+    "pyarrow",
+    "duckdb",
+    "requests",
+    "pytest",
+]
