@@ -6,8 +6,8 @@ IN_FILE = "data/clean/eurusd_m15.parquet"
 OUT_FILE = "data/features/eurusd_m15_gold.parquet"
 
 
-def main():
-    df = pd.read_parquet(IN_FILE).dropna().reset_index(drop=True)
+def build_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Features + labels for a clean, chronologically sorted silver frame."""
     c = df["bid_close"]
     o, h, l = df["bid_open"], df["bid_high"], df["bid_low"]
     logc = np.log(c)
@@ -100,6 +100,12 @@ def main():
                                labels=[0, 1, 2, 3, 4], right=False).astype("float")
     F["target_dir"] = np.where(R4 > 0, 1, np.where(R4 < 0, 0, np.nan))
 
+    return F
+
+
+def main():
+    df = pd.read_parquet(IN_FILE).dropna().reset_index(drop=True)
+    F = build_features(df)
     F.to_parquet(OUT_FILE, index=False)
     print(f"Features: {len([x for x in F.columns if x not in ('timestamp',)]) - 4}")
     print(f"Rows: {len(F)}")
