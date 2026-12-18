@@ -76,6 +76,10 @@ def main():
     # --- Labels ---
     sigma = F["rv_96"]
     R4 = np.log(c.shift(-4) / c)
+    # Edit A: accept the 4-bar label only when it spans exactly 60 minutes.
+    # Rows where a bar is missing inside [t, t+4] get NaN labels.
+    ok4 = (t.shift(-4) - t) == pd.Timedelta(minutes=60)
+    R4 = R4.where(ok4)
     F["target_ret_4"] = R4
     F["target_z"] = R4 / (sigma * np.sqrt(4))
     z = F["target_z"]
