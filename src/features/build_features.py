@@ -58,6 +58,13 @@ def main():
     F["body_ratio"] = body / rng
     F["close_pos"] = (c - l) / rng
     F["gap_open"] = (o - c.shift()) / c.shift()
+    # Edit C: bars since the most recent gap bar (previous candle not exactly
+    # 15 min earlier), capped at 96. First rows (no gap seen yet) get 96.
+    dt1 = F["timestamp"] - F["timestamp"].shift()
+    gap_bar = dt1.notna() & (dt1 != pd.Timedelta(minutes=15))
+    pos = np.arange(len(F))
+    last_gap = np.maximum.accumulate(np.where(gap_bar.values, pos, -1))
+    F["bars_since_gap"] = np.minimum(np.where(last_gap >= 0, pos - last_gap, 96), 96)
     F["prev_ret"] = r1.shift(1)
     sign = np.sign(r1)
     F["streak"] = sign * (sign.eq(sign.shift())
