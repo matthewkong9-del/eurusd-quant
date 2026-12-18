@@ -27,10 +27,16 @@ def main():
 
     # --- Volatility ---
     r1 = logc.diff()
-    for k in [16, 32, 96]:
-        F[f"rv_{k}"] = r1.rolling(k).std()
+    # Edit B: the "1-bar" return of the first bar after a gap actually spans the
+    # gap (weekend / missing bars). Exclude it from volatility windows, and only
+    # compute rv when ~80% of the window's bars are present.
+    ok15 = (F["timestamp"] - F["timestamp"].shift()) == pd.Timedelta(minutes=15)
+    r1v = r1.where(ok15)
+    for k, mp in [(16, 13), (32, 26), (96, 80)]:
+        F[f"rv_{k}"] = r1v.rolling(k, min_periods=mp).std()
     tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
-    atr = tr.rolling(14).mean()
+    tr = tr.where(ok15)  # B: a gap bar's "true range" spans the gap, not one bar
+    atr = tr.rolling(14, min_periods=11).mean()
     F["atr_rel"] = atr / c
     F["range_rel_rv96"] = (h - l) / (c * F["rv_96"]).replace(0, np.nan)
     F["vol_ratio_16_96"] = F["rv_16"] / F["rv_96"]
