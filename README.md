@@ -18,4 +18,4 @@ Research project investigating whether historical EUR/USD M15 candlestick data c
 - `scripts/` — executable pipeline scripts
 
 ## Status
-Milestone 1: Historical data ingestion complete (Dukascopy EUR/USD M15, BID+ASK, 2015-2026). Next: Milestone 2 — Data validation and cleaning.
+Milestone 1: Historical data ingestion complete (Dukascopy EUR/USD M15, BID+ASK, 2015-2026). Milestone 2: Validation complete. Next: Milestone 3 — Feature engineering Next: Milestone 2 — Data validation and cleaning. labels.
