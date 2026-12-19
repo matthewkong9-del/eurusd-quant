@@ -75,8 +75,9 @@ D. Multi-bar features (ret_k, mom_16, roc_96_pct, dist_high/low_96, EMAs) left
 5. DONE — baselines and diagnostics on validation only (EXP-001/002/003).
    OUTCOME for the 1-hour horizon: "no edge" (docs/RESULTS_SO_FAR.md).
    Calibration (2024) and final test (2025+) remain UNTOUCHED.
-6. IN PROGRESS — EXP-004 longer horizons (16-bar/4h and 96-bar/24h) on branch
-   exp004-horizons; do not merge without approval.
+6. DONE — EXP-004 longer horizons (4h/24h): "no edge" at both; merged to main
+   as tag v1.0-null-result. Calibration (2024) and final test (2025+) remain
+   UNTOUCHED. Reproduce per README.md; final write-up in docs/FINAL_REPORT.md.
 
 ## Notes
 - Independent reviewer: Claude (chat). The user will paste diffs for review.

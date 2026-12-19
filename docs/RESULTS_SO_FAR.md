@@ -1,61 +1,65 @@
-# Results so far — EUR/USD M15, 1-hour horizon (v0.2-exp003)
+# Results so far — EUR/USD M15 (v1.0-null-result)
 
-A plain-English summary of experiments EXP-001 to EXP-003.
+A plain-English summary of experiments EXP-001 to EXP-004.
 
-## What this project is
+## The question
 
-We asked: can we predict whether EUR/USD moves up or down over the next hour
-(4 bars of 15 minutes), well enough to make money after trading costs?
-Everything below uses 2015–2023 data for training and validation. The 2024
-calibration year and the 2025–2026 final test data have NEVER been touched.
+Can we predict whether EUR/USD moves up or down over the next hour, 4 hours
+or 24 hours — well enough to make money after trading costs? All experiments
+use 2015–2023 data for training and validation. The 2024 calibration year and
+2025–2026 final test data have NEVER been touched.
 
-## What we tested (EXP-001: baselines)
+## The 1-hour horizon (EXP-001 to EXP-003)
 
-- Four model types: a no-skill baseline (class frequencies), logistic
-  regression, XGBoost, and a "control" model that sees only time-of-day and
-  spread features.
-- Result: direction AUC about 0.52–0.54 (0.50 = a coin flip). That is above
-  our pre-registered expectation band (0.50–0.51), so we flagged it and
-  investigated instead of celebrating.
+- Four model types: a no-skill baseline, logistic regression, XGBoost, and a
+  "control" that sees only time-of-day and spread.
+- Models scored AUC 0.52–0.54 (0.50 = coin flip), above our pre-registered
+  expectation band, so we flagged and investigated.
+- **Not leakage**: shuffled-label and shifted-label placebos score 0.50;
+  automated no-look-ahead tests pass; the signal survives all audits.
+- **What the signal is**: mostly time-of-day — hours 21–22 UTC (New York
+  close) have a small, stable upward tilt. A model using only hour-of-day
+  scores AUC 0.526. The full model's extra edge over the time-only control
+  is not statistically significant. The same small edge appears every year
+  2016–2023.
+- Mid-price targets shrink but do not remove it; removing the 21–23 UTC hours
+  removes ~40% of it; removing spread features barely matters.
+- **Costs kill it**: a realistic pre-specified trading rule (next bar's open,
+  real bid/ask, 0.1 pip slippage per side) loses −0.55 pips per trade on
+  average (95% CI upper bound −0.14).
+- Verdict: **no edge** at 1 hour.
 
-## Was it leakage? (EXP-002: diagnostics)
+## The 4-hour and 24-hour horizons (EXP-004)
 
-- Placebo tests: models trained on shuffled labels score 0.50; real models
-  scored against shifted labels score 0.50. Automated no-look-ahead tests
-  pass, including on a slice crossing 2022-01-01. So the signal is real, not
-  a data bug.
-- Most of the signal comes from the time of day: hours 21–22 UTC (around the
-  New York close) have a small, stable upward tilt. A model using ONLY
-  hour-of-day scores AUC 0.526.
-- The full model's extra edge over the time-only control is not
-  statistically significant (paired bootstrap CIs include zero).
-- The same small edge appears every year from 2016 to 2023 (AUC 0.52–0.54
-  each year).
-- Even before costs, the average correct-direction trade earns less than the
-  round-trip spread.
+- h=16 (4h): validation AUCs 0.52–0.53, roughly the same as 1 hour; pooled
+  walk-forward AUCs 0.51–0.52; the increment over the control is not
+  significant; the tradable check nets +0.22/+0.15 pips per trade but the
+  95% CIs span zero.
+- h=96 (24h): validation AUCs 0.47–0.51 with only 415 independent samples
+  (underpowered); the better-powered pooled walk-forward (1,652 samples)
+  shows 0.48–0.51 — no signal; the tradable check loses −4.35/−2.42 pips
+  per trade.
+- Verdict: **no edge** at 4 or 24 hours.
 
-## Is it tradable? (EXP-003: sensitivity analyses)
+## Conclusion
 
-- Using mid-prices (the average of bid and ask) instead of bid prices
-  shrinks but does not remove the edge — so it is not just a spread
-  artefact.
-- Removing the 21–23 UTC hours shrinks the edge by about 40%.
-- Removing the spread features from the model barely matters.
-- A realistic, pre-specified trading rule (enter at the next bar's open,
-  pay the real bid/ask spread, exit after 4 bars, 0.1 pip slippage per
-  side) LOSES money: −0.55 pips per trade on average, 95% CI [−1.01,
-  −0.14].
+There is a real but tiny, time-of-day-driven pattern in EUR/USD returns. It
+is far too weak to survive trading costs at any horizon we tested. The
+pre-registered verdict for 1h, 4h and 24h is: **NO EDGE**.
 
-## What this means
+## Limitations
 
-There is a real but tiny, time-of-day-driven pattern in EUR/USD 15-minute
-returns. It is far too weak to survive trading costs. The pre-registered
-conclusion for the 1-hour horizon is: NO EDGE.
+- Bid/ask data come from ONE provider (Dukascopy).
+- Features are price-derived only (no news, macro or sentiment data).
+- One instrument (EUR/USD) and one timeframe (M15).
+- Validation period is 2022–2023 only (plus walk-forward 2016–2023).
+- Hyperparameters were fixed from the start (no tuning).
+- 271 model variants were tried across EXP-001..EXP-004 — a multiple-testing
+  caveat: the few significant-looking numbers must be read in that light.
 
 ## What was NOT tested
 
-- 2024 (calibration) and 2025–2026 (final test) data — untouched on
-  purpose: no candidate model exists to run on them.
-- Longer horizons (4-hour and 24-hour) — starting now as EXP-004.
-- Other instruments, news/sentiment data, and advanced models (Kronos) —
-  deferred by the master spec until baselines are understood.
+- 2024 (calibration) and 2025–2026 (final test) data — untouched on purpose.
+- Volatility forecasting, Kronos zero-shot, and extra data sources — listed
+  in the final report as separate future projects, each needing its own
+  pre-registration.

@@ -176,6 +176,14 @@ Kronos, and any extra data sources.
   pre-registered report for this horizon is **"no edge"**. Calibration (2024)
   and final test (2025+) remain untouched because no candidate model exists.
   The spread-normalisation hypothesis (H-e to H-g) was not supported.
+- **Conclusion for horizons 4h and 24h (EXP-004):** no horizon meets all
+  success criteria at the 99% level — h=16 logistic's AUC CI excludes 0.50
+  but the paired increment over the control and the net expectancy are not
+  significant; h=96 is underpowered (415 independent validation samples) and
+  shows no signal. Report: **"no edge"**. Running total of model variants
+  across EXP-001..EXP-004: 271; multiple-testing caveat: with that many
+  variants tried, any single significant-looking result must be discounted
+  accordingly.
 
 | Date | ID | Hypothesis (written BEFORE running) | What was run | Result | Follow-up |
 |---|---|---|---|---|---|
