@@ -54,8 +54,13 @@ use 2015–2023 data for training and validation. The 2024 calibration year and
 - Audit (sensitivity note, experiments/exp005_audit.md): with a standard
   train-only smearing correction, XGBoost beats both the seasonal and the
   HAR baseline with confidence and beats the HAR baseline in 8/8 walk-forward
-  years. The pre-registered verdict is unchanged, but the metric choice
-  matters a lot here.
+  years.
+- Metric correction (recorded as a deviation, experiments/exp005b_qlike.md):
+  the original QLIKE used the reversed ratio; with the standard Patton (2011)
+  orientation, XGBoost beats both baselines with paired 95% CIs excluding
+  zero (unsmeared AND smeared) and beats the HAR baseline in 8/8 walk-forward
+  years — the corrected metric WOULD have met the success criterion. The
+  pre-registered verdict is kept unchanged.
 - Caveat: predictable volatility is NOT a trading edge — the direction is
   still unknown and costs are paid on every trade.
 

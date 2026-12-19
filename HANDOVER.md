@@ -81,9 +81,12 @@ D. Multi-bar features (ret_k, mom_16, roc_96_pct, dist_high/low_96, EMAs) left
 7. DONE — EXP-005 volatility forecasting: ln RV4 is forecastable (R² +0.18 to
    +0.30 over the seasonal baseline) but the pre-registered QLIKE success
    criterion was not met; metric audit (smearing, B2 scale) documented as a
-   sensitivity note with the verdict unchanged. Merged to main as tag
-   v1.1-volatility. Calibration (2024) and final test (2025+) remain
-   UNTOUCHED.
+   sensitivity note with the verdict unchanged. QLIKE orientation bug fixed
+   in src/evaluation/metrics.py (recorded as a deviation): with the standard
+   Patton (2011) form the success criterion would have been met — the
+   pre-registered verdict is kept unchanged. Merged to main as tags
+   v1.1-volatility and v1.1.1-qlike-fix. Calibration (2024) and final test
+   (2025+) remain UNTOUCHED.
 
 ## Notes
 - Independent reviewer: Claude (chat). The user will paste diffs for review.
