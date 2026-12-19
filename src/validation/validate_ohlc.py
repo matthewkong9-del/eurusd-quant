@@ -1,12 +1,18 @@
-"""Silver-layer validation checks for merged EUR/USD M15 data."""
+"""Silver-layer validation checks for merged M15 data.
+
+Usage: python src/validation/validate_ohlc.py --in data/clean/eurusd_m15.parquet
+"""
+import argparse
+
 import numpy as np
 import pandas as pd
 
-IN_FILE = "data/clean/eurusd_m15.parquet"
-
 
 def main():
-    df = pd.read_parquet(IN_FILE)
+    p = argparse.ArgumentParser()
+    p.add_argument("--in", dest="in_file", default="data/clean/eurusd_m15.parquet")
+    args = p.parse_args()
+    df = pd.read_parquet(args.in_file)
     n = len(df)
     print(f"Rows: {n}")
 
@@ -24,7 +30,7 @@ def main():
     for side in ["bid", "ask"]:
         o, h, l, c = (df[f"{side}_{k}"] for k in ["open", "high", "low", "close"])
         v_high = ((h < o) | (h < c) | (h < l)).sum()
-        v_low = ((l > o) | (l > c) | (l > o)).sum()
+        v_low = ((l > o) | (l > c) | (l > h)).sum()
         print(f"{side}: high-violations={v_high}, low-violations={v_low}")
 
     # 4. Spread sanity (ask - bid, using close)
