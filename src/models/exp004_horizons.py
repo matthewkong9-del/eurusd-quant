@@ -184,6 +184,8 @@ def walk_forward_h(df, h):
         tr = df[(df["timestamp"] < ystart) & (df["timestamp"] + horizon < ystart)].reset_index(drop=True)
         va = df[(df["timestamp"] >= ystart) & (df["timestamp"] <= yend)].reset_index(drop=True)
         assert (va["timestamp"] < CALIB_START).all()
+        tr = keep_rows(tr, h)
+        va = keep_rows(va, h)
         y = tr[f"lab{h}"].astype(int)
         ms = {"logistic": fit(lr(), tr[FEATS], y), "xgboost": fit(gb(), tr[FEATS], y),
               "control_logistic": fit(lr(), tr[TIME_FEATS], y),
