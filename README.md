@@ -20,6 +20,10 @@ predictive edge usable after trading costs? Verdict so far: **NO EDGE** at the
   orientation bug was fixed in `src/evaluation/metrics.py` (recorded as a
   deviation — the pre-registered verdict is unchanged). Tags:
   `v1.1-volatility`, `v1.1.1-qlike-fix`.
+- EXP-006 done: daily time-series momentum on 7 FX majors (6 new pairs
+  ingested and validated) — "no proven edge" (Sharpe −0.61/−0.41, positive
+  in 1/9 years, real Sharpe inside the placebo distribution). Tag:
+  `v1.2-trend-null`.
 - **Calibration (2024) and final test (2025+) data remain untouched.**
 
 ## Reproducing

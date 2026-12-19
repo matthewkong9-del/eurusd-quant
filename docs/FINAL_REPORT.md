@@ -40,6 +40,7 @@ survives realistic trading costs, at horizons of 1, 4 or 24 hours?
 | EXP-003 | Sensitivity: mid-prices, rollover hours, spread features, real backtest | mid target shrinks but keeps the edge; excluding 21-23 UTC removes ~40%; spread ablation -0.003/-0.006; next-bar-open backtest **-0.55 pips/trade** (CI upper bound -0.14) | 1h: NO EDGE |
 | EXP-004 | 4h and 24h horizons | 4h AUC ~0.52-0.53, net +0.22/+0.15 pips (CIs span 0); 24h no signal (415 independent samples, underpowered), pooled walk-forward 0.48-0.51, net -4.35/-2.42 | 4h/24h: NO EDGE |
 | EXP-005 | Can we forecast next-hour VOLATILITY (ln RV4)? | models beat the seasonal baseline by R² +0.18..+0.30 on ln RV; pre-registered QLIKE criterion NOT met; metric correction (recorded as a deviation): with the standard Patton QLIKE orientation XGBoost beats both baselines (paired 95% CIs exclude 0, unsmeared and smeared) and beats the HAR baseline in 8/8 walk-forward years — the corrected metric would have met the criterion | volatility forecastable, but NOT a trading edge |
+| EXP-006 | Daily time-series momentum on 7 FX majors | Sharpe −0.61 (126d) and −0.41 (252d); 99% CIs include zero; positive in 1/9 years; max drawdown 36%/30%; negative at every slippage level; real Sharpe inside the placebo distribution | NO PROVEN EDGE |
 
 ## Conclusion
 
@@ -73,6 +74,10 @@ move without its direction is not a trading edge.
 - A well-run null result is still a result: the question "is there a free
   lunch in EUR/USD M15?" now has a defensible answer: no, at least not with
   price-only features and these horizons.
+- Across all experiments: direction prediction and simple trend-following
+  did not survive costs; volatility IS forecastable to a modest degree; no
+  strategy meets the pre-registered criteria; calibration (2024) and test
+  (2025+) remain untouched.
 
 ## What I would do next (separate future projects, each with its own pre-registration)
 

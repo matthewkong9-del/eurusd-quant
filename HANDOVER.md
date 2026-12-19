@@ -87,6 +87,11 @@ D. Multi-bar features (ret_k, mom_16, roc_96_pct, dist_high/low_96, EMAs) left
    pre-registered verdict is kept unchanged. Merged to main as tags
    v1.1-volatility and v1.1.1-qlike-fix. Calibration (2024) and final test
    (2025+) remain UNTOUCHED.
+8. DONE — EXP-006 daily time-series momentum on 7 FX majors (6 new pairs
+   ingested + validated): "no proven edge" (Sharpe −0.61/−0.41, 1/9 positive
+   years, maxDD 36%/30%, real Sharpe inside the placebo distribution).
+   Merged to main as tag v1.2-trend-null. Calibration (2024) and final test
+   (2025+) remain UNTOUCHED.
 
 ## Notes
 - Independent reviewer: Claude (chat). The user will paste diffs for review.
