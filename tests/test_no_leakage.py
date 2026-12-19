@@ -7,6 +7,8 @@ leak-free features depend only on past/current bars. Labels (target_*) are
 compared only for rows whose t+4 exists in the truncated data. A deliberately
 leaky feature must fail, proving the test can catch leakage.
 """
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -16,6 +18,11 @@ from features.build_features import build_features
 SILVER = "data/clean/eurusd_m15.parquet"
 SLICE_N = 20_000
 LABELS = ("target_ret_4", "target_z", "target_class", "target_dir")
+
+pytestmark = pytest.mark.skipif(
+    not Path(SILVER).exists(),
+    reason="silver data not present (gitignored): run "
+           "src/ingestion/download_dukascopy.py then src/validation/merge_raw.py")
 
 
 def load_slice() -> pd.DataFrame:

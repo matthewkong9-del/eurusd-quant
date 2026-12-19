@@ -9,4 +9,7 @@ dependencies = [
     "duckdb",
     "requests",
     "pytest",
+    "numpy",
+    "scikit-learn",
+    "xgboost",
 ]

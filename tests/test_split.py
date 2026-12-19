@@ -1,10 +1,17 @@
 """Tests for the timestamp-based split (DECISIONS.md Section 3)."""
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
 from datasets.split import PERIODS, PURGE, timestamp_split
 
 GOLD = "data/features/eurusd_m15_gold.parquet"
+
+pytestmark = pytest.mark.skipif(
+    not Path(GOLD).exists(),
+    reason="gold data not present (gitignored): run the ingestion, validation "
+           "and src/features/build_features.py steps first")
 
 
 @pytest.fixture(scope="module")
