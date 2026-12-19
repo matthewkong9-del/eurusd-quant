@@ -80,3 +80,40 @@ def test_leaky_feature_is_caught(full_gold, cutoffs):
     leaky_part["leaky_ret1"] = np.log(part_df["bid_close"].shift(-1) / part_df["bid_close"])
     bad = diff_cols(leaky_full, leaky_part, ["leaky_ret1"])
     assert "leaky_ret1" in bad, "the deliberately leaky feature was NOT caught"
+
+
+@pytest.fixture(scope="module")
+def slice2_gold():
+    """Second slice: 2021-10-01 .. 2022-03-01, crossing the 2022-01-01 boundary."""
+    df = pd.read_parquet(SILVER)
+    m = ((df["timestamp"] >= pd.Timestamp("2021-10-01", tz="UTC"))
+         & (df["timestamp"] <= pd.Timestamp("2022-03-01", tz="UTC")))
+    df = df[m].dropna().reset_index(drop=True)
+    return df, build_features(df)
+
+
+@pytest.fixture(scope="module")
+def slice2_cutoffs(slice2_gold):
+    df, _ = slice2_gold
+    t = df["timestamp"]
+    dt = t - t.shift()
+    gap_idx = np.flatnonzero(dt.notna().values & (dt != pd.Timedelta(minutes=15)).values)
+    assert len(gap_idx) >= 1, "second slice contains no gap bar"
+    b = int(np.flatnonzero((t < pd.Timestamp("2022-01-01", tz="UTC")).to_numpy())[-1])
+    picks = {b, b + 1, int(gap_idx[0]) + 2, len(df) // 2}
+    return sorted(p for p in picks if 0 <= p < len(df))
+
+
+def test_no_lookahead_slice2(slice2_gold, slice2_cutoffs):
+    """Same no-look-ahead check on a slice crossing 2022-01-01."""
+    df, gold = slice2_gold
+    compare_cols = [c for c in gold.columns if c not in LABELS]
+    for idx in slice2_cutoffs:
+        part = build_features(cut_at(df, idx))
+        n = len(part)
+        bad = diff_cols(gold, part, compare_cols)
+        assert bad == [], f"cutoff at {df['timestamp'].iloc[idx]} changes: {bad}"
+        n_lab = max(n - 4, 0)
+        for lab in LABELS:
+            assert part[lab].iloc[:n_lab].equals(gold[lab].iloc[:n_lab]), (
+                f"cutoff at {df['timestamp'].iloc[idx]} changes label {lab}")

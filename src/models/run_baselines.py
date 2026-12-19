@@ -118,17 +118,27 @@ def main():
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
                             capture_output=True, text=True).stdout.strip()
 
-    gold = pd.read_parquet(GOLD)
-    parts, purge_counts = timestamp_split(gold)
-    train, val = parts["train"], parts["validation"]
+    # Only TIMESTAMPS are read for the split; calibration/test labels are
+    # never loaded.
+    gold_ts = pd.read_parquet(GOLD, columns=["timestamp"])
+    parts, purge_counts = timestamp_split(gold_ts)
     n_calib, n_test = len(parts["calibration"]), len(parts["test"])
-
-    # Guard: calibration/test data must never be used by the models below.
     guard_ts = pd.concat([parts["calibration"]["timestamp"], parts["test"]["timestamp"]])
+    del parts
+
+    gold = pd.read_parquet(GOLD)
+    ts = gold["timestamp"]
+    purge = pd.Timedelta(minutes=75)
+    m_train = ((ts < pd.Timestamp("2022-01-01", tz="UTC"))
+               & (ts + purge < pd.Timestamp("2022-01-01", tz="UTC")))
+    m_val = ((ts >= pd.Timestamp("2022-01-01", tz="UTC"))
+             & (ts + purge < pd.Timestamp("2024-01-01", tz="UTC")))
+    train, val = gold[m_train], gold[m_val]
+    # Guard: no calibration/test timestamp may appear in the data we use.
     used_ts = pd.concat([train["timestamp"], val["timestamp"]])
     assert not used_ts.isin(guard_ts).any(), (
         "calibration or test timestamps present in train/validation data")
-    del parts["calibration"], parts["test"]
+    del gold, guard_ts
 
     print("purge counts:", purge_counts)
     Xtr, ytr, _, tr_drops = drop_bad(train, "train")
