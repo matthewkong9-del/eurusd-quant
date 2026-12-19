@@ -156,8 +156,8 @@ def step3b(models, P, lines):
 def step4(P, models, lines):
     lines += ["", "## Step 4a — target_ret_4 by UTC hour, train vs validation", "",
               "| hour | train up% | val up% | train pips | val pips |", "|---|---|---|---|---|"]
-    trh = P["tr"].groupby("hour").agg(up=("target_dir", "mean"), pips=("tr_ret4_pips", "mean"))
-    vah = P["va"].groupby("hour").agg(up=("target_dir", "mean"), pips=("ret4_pips", "mean"))
+    trh = P["tr"].assign(tr_ret4_pips=P["tr_ret4_pips"]).groupby("hour").agg(up=("target_dir", "mean"), pips=("tr_ret4_pips", "mean"))
+    vah = P["va"].assign(ret4_pips=P["ret4_pips"]).groupby("hour").agg(up=("target_dir", "mean"), pips=("ret4_pips", "mean"))
     for h in range(24):
         lines.append(f"| {h} | {trh['up'].get(h, np.nan):.3f} | {vah['up'].get(h, np.nan):.3f} "
                      f"| {trh['pips'].get(h, np.nan):+.3f} | {vah['pips'].get(h, np.nan):+.3f} |")
@@ -167,8 +167,8 @@ def step4(P, models, lines):
               f"hourly mean pips: {cp:.3f}"]
     lines += ["", "## Step 4a — day of week", "",
               "| dow | train up% | val up% | train pips | val pips |", "|---|---|---|---|---|"]
-    trd = P["tr"].groupby("dow").agg(up=("target_dir", "mean"), pips=("tr_ret4_pips", "mean"))
-    vad = P["va"].groupby("dow").agg(up=("target_dir", "mean"), pips=("ret4_pips", "mean"))
+    trd = P["tr"].assign(tr_ret4_pips=P["tr_ret4_pips"]).groupby("dow").agg(up=("target_dir", "mean"), pips=("tr_ret4_pips", "mean"))
+    vad = P["va"].assign(ret4_pips=P["ret4_pips"]).groupby("dow").agg(up=("target_dir", "mean"), pips=("ret4_pips", "mean"))
     for d in range(5):
         lines.append(f"| {d} | {trd['up'].get(d, np.nan):.3f} | {vad['up'].get(d, np.nan):.3f} "
                      f"| {trd['pips'].get(d, np.nan):+.3f} | {vad['pips'].get(d, np.nan):+.3f} |")
