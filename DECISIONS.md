@@ -1,0 +1,177 @@
+# DECISIONS.md — Research decisions (pre-registered)
+
+**Status:** DRAFT — written BEFORE any model results have been produced.
+**Date:** 2026-12-20
+**Rule:** hypotheses, metrics and settings are written here BEFORE the results
+they describe are seen. Any change to this file after results exist must be
+logged in the Research Log (Section 7) with a reason.
+
+The gold dataset used by everything below:
+`data/features/eurusd_m15_gold.parquet` — 298,409 rows, 53 columns, built with
+edits A/B/C applied (commits 4cd52b8, f460826, 9d6bc5c). No raw price columns.
+
+---
+
+## 1. Target definition
+
+- **Return:** `target_ret_4` = R(t,4) = ln(C[t+4] / C[t]) — the log return on
+  bid closes from bar t to 4 bars later (a 1-hour horizon on M15 bars).
+- **Gap rule (edit A):** the label is NaN unless
+  `timestamp[t+4] − timestamp[t] == 60 min` exactly. A label may never span a
+  missing bar. Effect: 2,583 rows (0.87%) made NaN; the last 4 rows of the
+  file are NaN because the future does not exist.
+- **Sigma (edit B):** the standard deviation of 1-bar log returns over the
+  trailing 96 rows, computed with `min_periods=80`, where the return of any
+  bar whose previous candle is not exactly 15 minutes earlier is set to NaN
+  (so gap bars are excluded from volatility windows). The first 81 rows have
+  NaN sigma. `sigma` is exactly column `rv_96` — there is no separate
+  calculation.
+- **Z-score:** `target_z` = R4 / (sigma · √4).
+- **Classes** (as implemented in `build_features.py` via
+  `pd.cut(z, [-inf, -1, -0.25, 0.25, 1, inf], right=False)`):
+  | class | name | Z range |
+  |---|---|---|
+  | 0 | strong bearish | Z < −1 |
+  | 1 | weak bearish | −1 ≤ Z < −0.25 |
+  | 2 | neutral | −0.25 ≤ Z < 0.25 |
+  | 3 | weak bullish | 0.25 ≤ Z < 1 |
+  | 4 | strong bullish | Z ≥ 1 |
+  *(Note: the code is authoritative. At exactly Z = +0.25 the code assigns
+  class 3 (weak bullish) while MASTER_SPEC §4's wording would make it
+  neutral; at exactly Z = +1 the code assigns class 4 (strong bullish) while
+  the spec wording would make it weak bullish. At Z = −1 and Z = −0.25 code
+  and spec agree. Exact boundary hits are vanishingly rare and do not affect
+  conclusions.)*
+- **Direction:** `target_dir` = 1 if R4 > 0, 0 if R4 < 0, NaN if R4 == 0.
+- **Class mix after edits A/B/C:** 11.6 / 23.9 / 28.9 / 24.3 / 11.3 %;
+  direction is about 50/50.
+
+## 2. Known gap behaviour of features (edit D, documented here)
+
+Deliberate design choice: **multi-bar, row-based features may span gaps.**
+
+- `ret_2…ret_96`, `mom_16`, `roc_96_pct`, `dist_high_96`, `dist_low_96`,
+  `pos_in_range_96`, `c_minus_ema*`, `ema*_slope`, `ema_cross_16_96`,
+  `spread_ma96` are computed by counting rows, not elapsed time. When a gap
+  (weekend, holiday, missing bar) sits inside the window, the feature mixes
+  prices that are further apart in real time.
+- This is deliberate: these features describe information genuinely available
+  at time t (e.g. "the close 96 rows ago was X" is true at time t even if 96
+  rows ago was three calendar days back).
+- The model is given the means to know about gaps: `bars_since_gap` (0–96,
+  capped; 0 = this bar follows a gap, 96 = no gap within the last 96 bars).
+- Volatility features (`rv_16/32/96`, `atr_rel`, `range_rel_rv96`,
+  `vol_ratio_16_96`) and the label are NOT allowed to span gaps — see
+  Section 1 and edit B.
+- Single-bar features (candle structure, time-of-day, spread) are unaffected
+  by gaps by construction.
+
+## 3. Split boundaries and purge rules
+
+Four chronological, non-overlapping periods, assigned by timestamp (UTC),
+never by row count:
+
+```
+train:      start of data  → 2021-12-31 23:45
+validation: 2022-01-01 00:00 → 2023-12-31 23:45
+calibration: 2024-01-01 00:00 → 2024-12-31 23:45
+test:       2025-01-01 00:00 → end of data
+```
+
+- Regime note: train covers the zero/negative-rate era (2015–2021);
+  validation, calibration and test all sit in the post-2022 hiking era, so
+  the final test's regime is represented in the earlier post-2022 periods.
+- **Purge rule (timestamp-based):** at every boundary, drop any row whose
+  label end (t + 60 min) is at or after the next period's start, plus one
+  extra bar (15 min) of safety margin. Purged rows are excluded entirely —
+  they are not reassigned to either side of the boundary. The no-leakage
+  test from Step 2 remains the guard.
+- **Step 4 must report how many rows each purge removes** (one number per
+  boundary).
+- **Usage rules (non-negotiable):**
+  - Train: fit models.
+  - Validation: model selection and hyperparameter choice ONLY.
+  - Calibration: probability calibration ONLY — never for model selection.
+  - Final test: touched exactly ONCE, at the very end of the project, after
+    all decisions are frozen.
+
+## 4. Cost assumptions (fixed before any backtest)
+
+- **Spread:** taken from the per-bar bid/ask data, not a constant. Reference
+  stats: median 0.3 pips, mean 0.43, p99 3.2 pips.
+- **Price source:** bid/ask OHLC comes from the SILVER layer
+  (`data/clean/eurusd_m15.parquet`), joined by timestamp — the gold file has
+  no raw price columns.
+- **Execution:** a signal computed from bar t is executed at the OPEN of
+  bar t+1 (the next bar). The position is held 4 bars, matching the label.
+- **Long position:** enter at the ASK (open of t+1), exit at the BID
+  (close of t+4).
+- **Short position:** enter at the BID (open of t+1), exit at the ASK
+  (close of t+4).
+- **Slippage:** 0.1 pips per side (baseline).
+- **Commission:** 0 (spread-only retail account assumption).
+- **Cost sweep (pre-registered):** every backtest is ALSO run at slippage
+  0, 0.3 and 0.5 pips per side. The 0.1-pip baseline decides; the sweep
+  shows how sensitive the conclusion is to cost assumptions.
+- No backtest may run before every number in this section is fixed.
+
+## 5. Missing-data policy
+
+- Rows with NaN in any feature OR any label column are **dropped**.
+- **No `fillna(0)` and no other imputation.** (This replaces the current
+  `fillna(0)` in `run_baselines.py`; Step 4 implements the change.)
+- Every drop must be reported: total rows dropped and a short reason
+  (e.g. "first 81 rows: sigma not yet defined", "2,583 gap labels",
+  "N rows: zero-range candle features").
+
+## 6. Planned experiments (pre-registered, in this order)
+
+a. **Pipeline test on synthetic data:** feed the pipeline simulated random
+   noise and a noise+planted-signal dataset; the planted signal must be
+   recovered and the noise must score at chance level.
+b. **Control model:** a model using ONLY time and spread features
+   (hour/dow/session/spread). Later models must beat this control to be
+   interesting.
+c. **Volatility forecasting side task:** predict next-period volatility
+   (a measurable, likely-forecastable target) to sanity-check the pipeline's
+   ability to learn anything at all.
+d. **Honest scoring:** evaluate on NON-OVERLAPPING label samples (every 4th
+   bar), with block-bootstrap confidence intervals to account for the
+   ~N/4 effective sample size of overlapping labels.
+e. **Yearly walk-forward:** retrain per year, evaluate the following year,
+   using ONLY the train, validation and calibration periods (2015–2024).
+   The final test period (2025+) is NEVER used in walk-forward.
+f. **Cost-aware target:** investigate whether net-of-cost returns (spread
+   included) change the picture.
+
+**Explicitly deferred** until baselines are understood: longer horizons,
+Kronos, and any extra data sources.
+
+## 7. Research log, success criteria and pre-registration
+
+- **Pre-registration rule:** every experiment's hypothesis and success
+  metrics are written in the log BEFORE its results are seen. Results that
+  arrive first are reported as-is; the hypothesis is never edited to match.
+- **Initial hypothesis (EXP-001, the baselines):** validation AUC of about
+  0.50–0.51 (chance level), and no net-of-cost edge. A result far above
+  chance is treated as leakage until proven otherwise.
+- **Success criteria (pre-registered):** an edge is claimed ONLY if ALL
+  three hold:
+  1. validation AUC on non-overlapping samples has a block-bootstrap 95%
+     confidence interval that excludes 0.50;
+  2. the model beats the time-only control model (Section 6b);
+  3. the strategy shows positive expectancy net of costs (Section 4).
+  If any of the three fails, the project reports **"no edge"**.
+  4. If all three criteria hold on validation and walk-forward, ONE frozen
+     model and configuration is run once on the final test, and the same
+     three criteria must hold there. Otherwise: no edge.
+- **Experiment counter:** experiments are numbered EXP-001, EXP-002, … —
+  never renumbered or deleted; superseded experiments get a status note.
+
+| Date | ID | Hypothesis (written BEFORE running) | What was run | Result | Follow-up |
+|---|---|---|---|---|---|
+| 2026-12-20 | — | (none yet — baselines not run) | — | — | — |
+
+---
+
+*This document was drafted before any model was run.*
