@@ -170,7 +170,7 @@ Kronos, and any extra data sources.
 
 | Date | ID | Hypothesis (written BEFORE running) | What was run | Result | Follow-up |
 |---|---|---|---|---|---|
-| 2026-12-20 | — | (none yet — baselines not run) | — | — | — |
+| 2026-12-20 | EXP-001 | validation AUC of about 0.50–0.51 (chance level), and no net-of-cost edge. A result far above chance is treated as leakage until proven otherwise. | Baselines (priors, logistic, xgboost, control_logistic, control_booster; direction + 5-class) trained on train, scored on validation; non-overlapping (hourly) AUC with block bootstrap | STATUS: FLAGGED — direction AUC xgboost 0.5407 / logistic 0.5325 (priors 0.50); hourly xgboost 0.5375 CI [0.5274, 0.5476]; 5-class log loss 1.4394 vs priors 1.5407. AUC above the pre-registered band; under investigation in EXP-002. 9 model variants evaluated (5 direction, 4 five-class) for the multiple-testing count. | EXP-002 |
 
 ---
 
