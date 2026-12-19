@@ -377,7 +377,7 @@ def step6(df, lines):
                                 (sig["bid_open_next"] - sig["ask_close_4"]) * 1e4)
         ok = sig[["bid_close_4", "ask_open_next", "bid_open_next", "ask_close_4"]].notna().all(axis=1)
         sig = sig[ok].reset_index(drop=True)
-        hit = float((sig["side"] == sig["bid_dir"].astype(int)).mean())
+        hit = float(((sig["side"] > 0) == (sig["bid_dir"].astype(int) == 1)).mean())
         share_2123 = float(sig["timestamp"].dt.hour.isin([21, 22, 23]).mean())
         spread_entry = float(sig["spread_entry_next"].mean())
         gross = sig["gross"].to_numpy()
