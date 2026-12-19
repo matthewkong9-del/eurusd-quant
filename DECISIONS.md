@@ -171,6 +171,7 @@ Kronos, and any extra data sources.
 | Date | ID | Hypothesis (written BEFORE running) | What was run | Result | Follow-up |
 |---|---|---|---|---|---|
 | 2026-12-20 | EXP-001 | validation AUC of about 0.50–0.51 (chance level), and no net-of-cost edge. A result far above chance is treated as leakage until proven otherwise. | Baselines (priors, logistic, xgboost, control_logistic, control_booster; direction + 5-class) trained on train, scored on validation; non-overlapping (hourly) AUC with block bootstrap | STATUS: FLAGGED — direction AUC xgboost 0.5407 / logistic 0.5325 (priors 0.50); hourly xgboost 0.5375 CI [0.5274, 0.5476]; 5-class log loss 1.4394 vs priors 1.5407. AUC above the pre-registered band; under investigation in EXP-002. 9 model variants evaluated (5 direction, 4 five-class) for the multiple-testing count. | EXP-002 |
+| 2026-12-20 | EXP-002 | (pre-registered BEFORE running) H-a: models trained on shuffled labels score validation AUC 0.50 ± 0.01. H-b: the leakage audit finds no look-ahead, including at later dates. H-c: the time-only control's edge is concentrated in a few hours or years and is unstable; the full model's increment over the control is not significantly above zero in a paired bootstrap. H-d: gross direction-aligned return per trade is below round-trip costs. | Placebo tests (permuted labels, shifted labels); leakage audit (grep + second leakage slice across 2022-01-01); control anatomy; paired bootstrap; yearly walk-forward 2016–2023; cost sanity check. | (pending — written after the run) | — |
 
 ---
 
