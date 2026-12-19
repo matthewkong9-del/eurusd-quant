@@ -41,11 +41,31 @@ use 2015–2023 data for training and validation. The 2024 calibration year and
   per trade.
 - Verdict: **no edge** at 4 or 24 hours.
 
+## Volatility forecasting (EXP-005)
+
+- Question: can we forecast how big the NEXT hour's move will be
+  (y = ln RV4), even if we cannot forecast its direction?
+- The seasonal baseline (time-of-day + weekday) already captures a lot;
+  models using recent realised volatility (and all features) improve RMSE on
+  ln RV by a further +0.18 to +0.30 in R² terms — volatility IS forecastable.
+- On the pre-registered QLIKE metric (no bias correction), no model beat the
+  seasonal baseline on validation, so the pre-registered success criterion
+  was NOT met.
+- Audit (sensitivity note, experiments/exp005_audit.md): with a standard
+  train-only smearing correction, XGBoost beats both the seasonal and the
+  HAR baseline with confidence and beats the HAR baseline in 8/8 walk-forward
+  years. The pre-registered verdict is unchanged, but the metric choice
+  matters a lot here.
+- Caveat: predictable volatility is NOT a trading edge — the direction is
+  still unknown and costs are paid on every trade.
+
 ## Conclusion
 
 There is a real but tiny, time-of-day-driven pattern in EUR/USD returns. It
 is far too weak to survive trading costs at any horizon we tested. The
-pre-registered verdict for 1h, 4h and 24h is: **NO EDGE**.
+pre-registered verdict for 1h, 4h and 24h is: **NO EDGE**. Volatility is
+forecastable to a modest degree, but that does not translate into a
+trading edge.
 
 ## Limitations
 

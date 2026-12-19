@@ -14,6 +14,10 @@ predictive edge usable after trading costs? Verdict so far: **NO EDGE** at the
 - Milestones 1–3 done: ingestion, validation, features/labels.
 - Experiments EXP-001…EXP-004 done (pre-registered in `DECISIONS.md`): all
   horizons report "no edge". Tag: `v1.0-null-result`.
+- EXP-005 done: next-hour volatility (ln RV4) is forecastable (R² +0.18 to
+  +0.30 over the seasonal baseline) but the pre-registered QLIKE criterion
+  was not met; a metric audit is recorded as a sensitivity note. Tag:
+  `v1.1-volatility`.
 - **Calibration (2024) and final test (2025+) data remain untouched.**
 
 ## Reproducing

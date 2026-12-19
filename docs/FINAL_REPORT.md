@@ -39,13 +39,16 @@ survives realistic trading costs, at horizons of 1, 4 or 24 hours?
 | EXP-002 | Is it leakage? What is the signal? | placebos at 0.50 (no leakage); hour-of-day lookup alone AUC 0.526; edge concentrated 21-22 UTC; full-model increment over control not significant; gross return below costs | real but tiny time-of-day effect |
 | EXP-003 | Sensitivity: mid-prices, rollover hours, spread features, real backtest | mid target shrinks but keeps the edge; excluding 21-23 UTC removes ~40%; spread ablation -0.003/-0.006; next-bar-open backtest **-0.55 pips/trade** (CI upper bound -0.14) | 1h: NO EDGE |
 | EXP-004 | 4h and 24h horizons | 4h AUC ~0.52-0.53, net +0.22/+0.15 pips (CIs span 0); 24h no signal (415 independent samples, underpowered), pooled walk-forward 0.48-0.51, net -4.35/-2.42 | 4h/24h: NO EDGE |
+| EXP-005 | Can we forecast next-hour VOLATILITY (ln RV4)? | models beat the seasonal baseline by R² +0.18..+0.30 on ln RV; pre-registered QLIKE criterion NOT met; audit with smearing correction: XGBoost beats both baselines with confidence and 8/8 walk-forward years | volatility forecastable, but NOT a trading edge |
 
 ## Conclusion
 
 A small, stable, time-of-day-driven pattern exists in EUR/USD M15 returns
 (concentrated around the 21-22 UTC New York close), but it is far too weak to
 survive transaction costs at any horizon tested. The pre-registered verdict
-is: **NO EDGE** for 1-hour, 4-hour and 24-hour horizons.
+is: **NO EDGE** for 1-hour, 4-hour and 24-hour horizons. Volatility is
+forecastable to a modest degree (EXP-005), but knowing the size of the next
+move without its direction is not a trading edge.
 
 ## Limitations
 
