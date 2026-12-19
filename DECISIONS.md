@@ -170,6 +170,12 @@ Kronos, and any extra data sources.
 - **Note (EXP-003):** Mid-price targets and rollover exclusion are
   SENSITIVITY ANALYSES (EXP-003), not replacements for the primary bid-close
   target.
+- **Conclusion for the 1-hour horizon (M15, EUR/USD):** the success criteria
+  are NOT met — criterion 3 fails in EXP-002 and EXP-003 (mean net pips per
+  trade −0.55 at baseline costs, upper CI bound −0.14); the project's
+  pre-registered report for this horizon is **"no edge"**. Calibration (2024)
+  and final test (2025+) remain untouched because no candidate model exists.
+  The spread-normalisation hypothesis (H-e to H-g) was not supported.
 
 | Date | ID | Hypothesis (written BEFORE running) | What was run | Result | Follow-up |
 |---|---|---|---|---|---|

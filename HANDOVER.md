@@ -12,14 +12,15 @@ not a promise of profitability. The most likely outcome is no net-of-cost edge a
 - Diagnose actual errors; do not guess fixes.
 - No unnecessary tools, services or spending. Free/open-source first.
 - Do not touch data/raw or data/clean. Never commit secrets or large datasets.
-- Do not run src/models/run_baselines.py until the review steps below are done.
+- Experiments run per DECISIONS.md pre-registration; calibration (2024) and
+  test (2025+) data must never be loaded.
 - Work on branch gap-fixes. Commit each approved change separately with a clear
   message. Do not merge to main without the user's approval.
 
 ## Environment
 - MacBook Air 2020 (Intel i3, 8GB RAM), macOS, Homebrew Python 3.13, venv at .venv.
 - Repo: github.com/matthewkong9-del/eurusd-quant (private). HTTPS with a Personal
-  Access Token. Last main commit: fc51189.
+  Access Token. Main advanced to tag v0.2-exp003 (EXP-003 close, 2026-12).
 - Installed: pandas, scikit-learn 1.10, XGBoost 3.4.1, joblib. XGBoost needs libomp
   (brew install libomp, slow compile on Intel). Fallback: sklearn
   HistGradientBoostingClassifier.
@@ -38,6 +39,9 @@ not a promise of profitability. The most likely outcome is no net-of-cost edge a
   Z = ln(C[t+4]/C[t]) / (sigma*sqrt(4)); classes cut at -1/-0.25/0.25/1.
   Class mix 11.6/23.9/29.0/24.3/11.2%; direction about 50/50.
 - WIP committed (NOT run, NOT reviewed): src/datasets/split.py, src/models/run_baselines.py.
+- EXP-001/002/003 completed: 1-hour horizon verdict "no edge"
+  (docs/RESULTS_SO_FAR.md, tag v0.2-exp003). Calibration (2024) and final
+  test (2025+) remain UNTOUCHED — no candidate model exists to run on them.
 
 ## Methodology review: Step 1 RESOLVED — edits A, B, C done and committed
 Diagnostics (run by the user on real data):
@@ -64,21 +68,15 @@ D. Multi-bar features (ret_k, mom_16, roc_96_pct, dist_high/low_96, EMAs) left
 
 ## Remaining steps
 1. DONE — edits A, B, C (see above).
-2. DONE — tests/test_no_leakage.py + conftest.py: full-slice vs truncated-slice
-   builds identical up to each cutoff (incl. one just after a weekend gap); a
-   deliberately leaky feature makes the test fail.
-3. DECISIONS.md, written BEFORE any results: target definition and gap rule,
-   train/validation/calibration/final-test date boundaries (consider the zero-rate
-   era vs post-2022), timestamp-based purge, cost assumptions (spread from bid/ask),
-   research log section. Backtests must enter at the ask, exit at the bid, and
-   execute on the NEXT bar's open.
-4. Make split.py timestamp-based using the DECISIONS.md dates, and remove
-   fillna(0) in run_baselines.py (drop NaN rows instead). Show a check that no
-   training label looks into the validation period.
-5. Baselines on VALIDATION ONLY; final test untouched. Report log loss and Brier vs
-   unconditional priors, ROC-AUC, balanced accuracy. Expect near chance (AUC about
-   0.50-0.51). If anything looks good, suspect leakage first. Overlapping 4-bar
-   labels mean the effective sample size is about N/4.
+2. DONE — tests/test_no_leakage.py + conftest.py (Step 2).
+3. DONE — DECISIONS.md (pre-registered rules, splits, costs, research log).
+4. DONE — timestamp-based split.py with purge; run_baselines.py drops NaN rows
+   (no fillna(0)) and never loads calibration/test labels.
+5. DONE — baselines and diagnostics on validation only (EXP-001/002/003).
+   OUTCOME for the 1-hour horizon: "no edge" (docs/RESULTS_SO_FAR.md).
+   Calibration (2024) and final test (2025+) remain UNTOUCHED.
+6. IN PROGRESS — EXP-004 longer horizons (16-bar/4h and 96-bar/24h) on branch
+   exp004-horizons; do not merge without approval.
 
 ## Notes
 - Independent reviewer: Claude (chat). The user will paste diffs for review.
