@@ -153,13 +153,13 @@ def main():
 
     # ---- full-feature models ----
     lr_dir = Pipeline([("scaler", StandardScaler()),
-                       ("lr", LogisticRegression(max_iter=2000, C=0.1, random_state=SEED))])
+                       ("lr", LogisticRegression(max_iter=2000, alpha=10.0, random_state=SEED))])
     lr_dir.fit(Xtr, y_dir_tr)
     lr_dir_scores = lr_dir.predict_proba(Xva)[:, 1]
 
     lr5 = Pipeline([("scaler", StandardScaler()),
-                    ("lr", LogisticRegression(max_iter=2000, C=0.1,
-                                              multi_class="multinomial", random_state=SEED))])
+                    ("lr", LogisticRegression(max_iter=2000, alpha=10.0,
+                                              random_state=SEED))])
     lr5.fit(Xtr, y5_tr)
     lr5_proba = lr5.predict_proba(Xva)
 
@@ -175,13 +175,13 @@ def main():
     # ---- time-only control (hour/dow/session/spread) ----
     Xtr_t, Xva_t = Xtr[TIME_FEATS], Xva[TIME_FEATS]
     ctl_dir = Pipeline([("scaler", StandardScaler()),
-                        ("lr", LogisticRegression(max_iter=2000, C=0.1, random_state=SEED))])
+                        ("lr", LogisticRegression(max_iter=2000, alpha=10.0, random_state=SEED))])
     ctl_dir.fit(Xtr_t, y_dir_tr)
     ctl_dir_scores = ctl_dir.predict_proba(Xva_t)[:, 1]
 
     ctl5 = Pipeline([("scaler", StandardScaler()),
-                     ("lr", LogisticRegression(max_iter=2000, C=0.1,
-                                               multi_class="multinomial", random_state=SEED))])
+                     ("lr", LogisticRegression(max_iter=2000, alpha=10.0,
+                                               random_state=SEED))])
     ctl5.fit(Xtr_t, y5_tr)
     ctl5_proba = ctl5.predict_proba(Xva_t)
 
