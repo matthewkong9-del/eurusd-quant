@@ -97,8 +97,8 @@ def backtest(daily: dict, variant: int, slippage_pips: float = SLIPPAGE_BASE,
     for j, pair in enumerate(PAIRS):
         d = signal_and_weight(add_daily_columns(daily[pair]), variant)
         if rng is not None:
-            flip = pd.Series(np.where(rng.random(len(d)) < 0.5, -1.0, 1.0), index=d.index)
-            d["w"] = d["w"] * flip
+            # placebo: flip the pair's whole SIGNAL with one coin flip per pair
+            d["w"] = d["w"] * (1.0 if rng.random() < 0.5 else -1.0)
         d = d.set_index("day")
         w = d["w"].reindex(days_all).ffill().fillna(0.0).to_numpy()
         pnl = (d["w"] * d["ret_oo"]).reindex(days_all).fillna(0.0).to_numpy()
@@ -115,7 +115,8 @@ def backtest(daily: dict, variant: int, slippage_pips: float = SLIPPAGE_BASE,
     ret, days = ret[valid], np.asarray(days_all)[valid]
 
     n = len(ret)
-    ann_ret = float((1 + ret.sum()) ** (252 / n) - 1)
+    tot = float((1 + ret).prod())
+    ann_ret = tot ** (252 / n) - 1 if tot > 0 else -1.0
     ann_vol = float(np.std(ret, ddof=1) * np.sqrt(252))
     sharpe = float(np.mean(ret) / np.std(ret, ddof=1) * np.sqrt(252))
     cum = np.cumprod(1 + ret)

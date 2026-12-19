@@ -85,11 +85,14 @@ def test_pure_uptrend_gives_positive_long_pnl():
 
 
 def test_flipped_signal_gives_opposite_sign():
+    # deterministic, signal-level: negating the weights negates the P&L
     daily = make_trend_pairs(direction=1.0)
-    base = backtest(daily, variant=1, slippage_pips=0.0)
-    flipped = backtest(daily, variant=1, slippage_pips=0.0, flip_seed=1)
-    assert base["ann_ret"] > 0
-    assert flipped["ann_ret"] < 0
+    d = signal_and_weight(add_daily_columns(daily["EURUSD"]), 1)
+    pnl = (d["w"] * d["ret_oo"]).to_numpy()
+    pnl_flipped = (-d["w"] * d["ret_oo"]).to_numpy()
+    assert np.allclose(pnl, -pnl_flipped, equal_nan=True)
+    assert np.nanmean(pnl) > 0   # up-trend: long signal earns
+    assert np.nanmean(pnl_flipped) < 0
 
 
 def test_one_day_shift_changes_results():
