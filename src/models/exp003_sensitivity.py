@@ -156,6 +156,8 @@ def get_draws(n, blk):
 
 
 def boot_all(y, scores, blk, pairs):
+    y = np.asarray(y)
+    scores = {k: np.asarray(v) for k, v in scores.items()}
     draws = get_draws(len(y), blk)
     out = {}
     for k, s in scores.items():
