@@ -1,0 +1,2 @@
+downloaded_at_utc,dataset,source_url,local_file,bytes,sha256,months_written,note
+2026-12-24T17:44:41.943647+00:00,BIS central bank policy rates,https://web.archive.org/web/20240710084156id_/https://www.bis.org/statistics/cbpol/cbpol.xlsx,data/raw/rates/cbpol.xlsx,159410,56566d7cd3b772a0b17088fc13e6fe1f5e1ade21ffb40076f619315c929a6d5f,240,retrieved from Internet Archive because the BIS statistics service is unavailable
