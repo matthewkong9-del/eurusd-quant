@@ -72,3 +72,23 @@ Later of 2005-01-01 and the first month in which all 7 pairs and all 8 rates
 are available. Rates bind at 2006-03 (JP series start). Six of seven pairs
 are bi5-verified available by 2005-12 (USDCAD pending the Part C download).
 Start date: **2006-03-01**.
+
+## Part C status (2026-12-25): PAUSED — Dukascopy rate limiting
+
+The spot-data download could not start: the Dukascopy bi5 datafeed returns
+HTTP 503 for every request from this IP (rate-limited after the Part A
+availability probes), and the chart API only serves M15 back to ~2007-2012
+per pair, so the 2006-2012 gaps (~14,000 daily bi5 files) are required.
+
+Plan when resuming:
+1. Wait for the throttle to cool down (hours), then retry with
+   `python src/ingestion/download_pre2012.py` (idempotent — completed
+   months are skipped; resumable; logs to data/metadata/ingestion_log.csv).
+2. When every pair covers [2006-03, 2014-12]: run merge_raw per pair and
+   the validation report (rows, missing weekday share, spread by year,
+   duplicates, OHLC violations) per the pre-registration.
+3. Then run the Part D backtest (src/backtest/carry_monthly.py + runner)
+   and fill in the results and verdicts below.
+
+Nothing has been downloaded for 2024+ (asserted); the pre-registration in
+DECISIONS.md is unchanged and remains the binding design.
